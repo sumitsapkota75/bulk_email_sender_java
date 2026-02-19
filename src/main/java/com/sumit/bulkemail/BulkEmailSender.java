@@ -48,7 +48,7 @@ public class BulkEmailSender {
         this.smtpPass = getRequiredConfigValue("SMTP_PASS");
         this.fromEmail = getConfigValueOrDefault("FROM_EMAIL", smtpUser);
         this.fromName = getConfigValueOrDefault("FROM_NAME", "Sumit Sapkota");
-        this.delayMs = Long.parseLong(getConfigValueOrDefault("DELAY_MS", "1200"));
+        this.delayMs = Long.parseLong(getConfigValueOrDefault("DELAY_MS", "45000"));
         this.resumeAttachment = new File("resume.pdf");
 
         if (!resumeAttachment.exists() || !resumeAttachment.isFile()) {
@@ -89,7 +89,8 @@ public class BulkEmailSender {
         int sent = 0;
         List<String> successfulEmails = new ArrayList<>();
 
-        for (String to : emails) {
+        for (int i = 0; i < emails.size(); i++) {
+            String to = emails.get(i);
             try {
                 String body = bodyTemplate.replace("{{email}}", to);
                 sendSingleEmail(session, to, subject, body);
@@ -100,7 +101,9 @@ public class BulkEmailSender {
                 System.out.println("Failed for " + to + ": " + ex.getMessage());
             }
 
-            Thread.sleep(delayMs);
+            if (i < emails.size() - 1) {
+                Thread.sleep(delayMs);
+            }
         }
 
         writeSuccessfulEmailsCsv(successfulEmails, SUCCESS_CSV_FILE);

@@ -1,0 +1,11 @@
+.git
+.gitignore
+.vscode
+
+target
+
+.env
+successful_emails.csv
+
+README*
+*.log
